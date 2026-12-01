@@ -1,7 +1,16 @@
 import { esc, toast, lockScroll } from "./common.js";
+import { db, doc, getDoc } from "./firebase.js";
 
-// 施工図の置き場所（任意）。diagrams/no1.png 〜 no13.png
+// 施工図：管理者画面で登録（Firestore diagrams/no{n}）。無ければ diagrams/no{n}.png を探す
 export const diagramPath = (n) => `diagrams/no${n}.png`;
+
+async function loadDiagram(n) {
+  try {
+    const s = await getDoc(doc(db, "diagrams", "no" + n));
+    if (s.exists() && s.data().image) return await loadImage(s.data().image);
+  } catch { /* 登録なし・権限なし → ファイルを探す */ }
+  return loadImage(diagramPath(n));
+}
 
 function loadImage(src) {
   return new Promise((res, rej) => {
@@ -124,8 +133,8 @@ export function openMarkup({ candidate, mark = null, readOnly = false, title = "
     let img = null;
     try {
       if (st.baseType === "diagram") {
-        img = await loadImage(diagramPath(candidate)).catch(() => {
-          note(`施工図の画像（diagrams/no${candidate}.png）が見つかりません。「作品の写真」で施工図の画像を選ぶか、画像を配置してください。`);
+        img = await loadDiagram(candidate).catch(() => {
+          note(`No.${candidate} の施工図がまだ登録されていません。管理者画面の「施工図」タブで登録するか、「作品の写真」で画像を選んでください。`);
           return null;
         });
       } else if (st.baseType === "photo") {

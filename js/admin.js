@@ -1,11 +1,11 @@
 import {
   configured, auth, db, onAuthStateChanged, signInWithEmailAndPassword, signOut,
-  collection, doc, getDoc, deleteDoc, onSnapshot,
+  collection, doc, getDoc, setDoc, deleteDoc, onSnapshot, serverTimestamp,
 } from "./firebase.js";
 import {
   CANDIDATES, esc, fmtDate, isDone, defectText, summarize, renderMatrix, toast,
 } from "./common.js";
-import { openMarkup } from "./markup.js";
+import { openMarkup, fileToDataURL } from "./markup.js";
 
 const $ = (s) => document.querySelector(s);
 const ADMIN_DOMAIN = "@admin.local"; // IDだけ入力された場合に付け足すドメイン
@@ -89,6 +89,8 @@ function show() {
   $("#v-detail").hidden = tab !== "users" || !selUser;
   $("#v-cands").hidden = tab !== "cands";
   $("#v-all").hidden = tab !== "all";
+  $("#v-diag").hidden = tab !== "diag";
+  if (tab === "diag") renderDiag();
   $("#tabs").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
 }
 $("#tabs").addEventListener("click", (e) => {
@@ -208,6 +210,42 @@ $("#csv").addEventListener("click", () => {
   a.download = `kouji-practice-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+// ---- 施工図の登録 ----
+async function renderDiag() {
+  const box = $("#v-diag");
+  box.innerHTML = `<p><small>各候補の施工図（画像）を登録すると、利用者が印をつけるときの背景に表示されます。写真・スクリーンショット・PDFを画像にしたものが使えます。自分たちで使う範囲に限り、公開しないでください。</small></p><div class="dgrid">` +
+    CANDIDATES.map((n) => `<div class="dcell" data-n="${n}"><b>No.${n}</b><div class="dthumb" id="dt${n}"><small>確認中…</small></div>
+      <label class="btn">画像を選ぶ<input type="file" accept="image/*" hidden data-n="${n}"></label>
+      <button type="button" class="btn danger" data-ddel="${n}" hidden id="dd${n}">削除</button></div>`).join("") + "</div>";
+  await Promise.all(CANDIDATES.map(async (n) => {
+    let img = null;
+    try { const s = await getDoc(doc(db, "diagrams", "no" + n)); if (s.exists()) img = s.data().image; } catch { /* なし */ }
+    const t = $("#dt" + n);
+    if (!t) return;
+    t.innerHTML = img ? `<img src="${img}" alt="No.${n}">` : "<small>未登録</small>";
+    $("#dd" + n).hidden = !img;
+  }));
+}
+$("#v-diag").addEventListener("change", async (e) => {
+  const inp = e.target.closest('input[type="file"]');
+  if (!inp || !inp.files[0]) return;
+  const n = +inp.dataset.n, f = inp.files[0];
+  inp.value = "";
+  try {
+    toast(`No.${n} を保存中…`);
+    const image = await fileToDataURL(f);
+    await setDoc(doc(db, "diagrams", "no" + n), { image, updatedAt: serverTimestamp() });
+    toast(`No.${n} の施工図を登録しました`);
+    renderDiag();
+  } catch (er) { toast("登録に失敗しました: " + (er.code || er.message)); }
+});
+$("#v-diag").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-ddel]");
+  if (!b || !confirm(`No.${b.dataset.ddel} の施工図を削除しますか？`)) return;
+  try { await deleteDoc(doc(db, "diagrams", "no" + b.dataset.ddel)); renderDiag(); }
+  catch (er) { toast("削除に失敗しました: " + (er.code || er.message)); }
 });
 
 // ---- 印の閲覧・削除（表内ボタン共通） ----

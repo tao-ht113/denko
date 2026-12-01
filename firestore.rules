@@ -25,6 +25,12 @@ service cloud.firestore {
       allow read, create, update, delete: if signedIn();
     }
 
+    // 施工図：閲覧はログイン済みなら誰でも、登録・削除は管理者のみ
+    match /diagrams/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     match /marks/{id} {
       allow read, create, update, delete: if signedIn();
     }

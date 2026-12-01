@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --bg: #f4f6f5; --fg: #17211e; --sub: #5d6b66; --line: #d9e0dd; --card: #fff;
   --main: #0f766e; --main-d: #0b5a54; --ok: #15803d; --bad: #c81e2e; --plan: #b45309;
   --okbg: #e6f4ea; --badbg: #fde8ea; --planbg: #fdf1dc;
@@ -88,7 +89,7 @@ label input, label select, label textarea { margin-top: .2rem; color: var(--fg);
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button.on { background: var(--main); color: #fff; }
 .seg.full { display: flex; } .seg.full button { flex: 1; }
-.dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #fff8; display: inline-block; }
+.dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #0004; display: inline-block; }
 
 .grid13 { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; }
 .chip {
@@ -106,7 +107,7 @@ label input, label select, label textarea { margin-top: .2rem; color: var(--fg);
 .foot .btn { flex: 1; }
 
 .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
-.overlay.top { z-index: 60; align-items: stretch; background: #fff; }
+.overlay.full { z-index: 60; align-items: stretch; background: #fff; }
 .sheet {
   width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--bg);
   border-radius: 18px 18px 0 0; padding: 1rem 1rem calc(1.2rem + env(safe-area-inset-bottom));
@@ -146,20 +147,21 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .9rem; }
 }
 
 /* 印の編集 */
-.mk { width: 100%; height: 100%; display: flex; flex-direction: column; background: #fff; }
-.mk-head { display: flex; justify-content: space-between; align-items: center; padding: .4rem .8rem; border-bottom: 1px solid var(--line); }
-.mk-tools { display: flex; flex-wrap: wrap; gap: .4rem; padding: .4rem .6rem; align-items: center; }
-.mk-tools .btn { min-height: 44px; }
-.mk-tools .seg button { padding: 0 .7rem; }
-.mk-note { margin: .4rem .6rem; padding: .7rem .9rem; background: #fff7d6; color: #5a3200; border: 2px solid #e0a100; border-radius: 10px; font-size: 1rem; font-weight: 600; line-height: 1.5; }
-.mk-canvas { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: flex-start; justify-content: center; background: #e5eae8; padding: .5rem; }
-.mk-canvas canvas { max-width: 100%; max-height: 100%; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.2); cursor: crosshair; }
-.mk-foot { display: flex; gap: .5rem; padding: .6rem; border-top: 1px solid var(--line); padding-bottom: calc(.6rem + env(safe-area-inset-bottom)); }
-.mk-foot .btn { flex: 1; }
-
-/* 施工図の登録 */
-.dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .6rem; }
-.dcell { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: .6rem; display: flex; flex-direction: column; gap: .4rem; }
-.dcell .btn { min-height: 38px; font-size: .85rem; }
-.dthumb { aspect-ratio: 4 / 3; background: #eef2f0; border-radius: 8px; display: grid; place-items: center; overflow: hidden; }
-.dthumb img { width: 100%; height: 100%; object-fit: contain; }
+.mk { width: 100%; height: 100%; display: flex; flex-direction: column; background: #fff; color: var(--fg); }
+.mk-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .4rem .6rem; border-bottom: 1px solid var(--line); background: #fff; }
+.mk-head .btn { min-height: 42px; border: 2px solid var(--main); color: var(--main); background: #fff; }
+.mk-head .btn.primary { background: var(--main); color: #fff; }
+.mk-title { flex: 1; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
+.mk-bar { max-height: 42vh; overflow-y: auto; border-bottom: 1px solid var(--line); background: #fff; }
+.mk-tools { display: flex; flex-wrap: wrap; gap: .4rem; padding: .35rem .6rem; align-items: center; }
+.mk-tools { padding: .25rem .6rem; }
+.mk-tools .btn { min-height: 40px; padding: 0 .7rem; }
+.mk-tools .seg button { min-height: 40px; padding: 0 .55rem; white-space: nowrap; font-size: .92rem; }
+.mk-head .btn { padding: 0 .7rem; white-space: nowrap; }
+.mk-tools small { color: var(--sub); }
+.mk-note { margin: .4rem .6rem; padding: .7rem .9rem; background: #fff7d6; color: #5a3200; border: 2px solid #e0a100; border-radius: 10px; font-size: 1rem; font-weight: 600; line-height: 1.5; -webkit-text-fill-color: #5a3200; }
+.mk-canvas { flex: 1; min-height: 0; overflow: auto; display: flex; background: #e5eae8; padding: 8px; overscroll-behavior: contain; }
+.mk-canvas canvas { flex: none; margin: auto; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.2); height: auto; max-width: none; }
+.mk-dlg { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 1rem; }
+.mk-dlg .box { background: #fff; border-radius: 14px; padding: 1rem; width: 100%; max-width: 420px; }
+.zoomseg button { min-width: 52px; }

@@ -212,10 +212,10 @@ $("#csv").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 
-// ---- 施工図の登録 ----
+// ---- 複線図の登録 ----
 async function renderDiag() {
   const box = $("#v-diag");
-  box.innerHTML = `<p><small>各候補の施工図（画像）を登録すると、利用者が印をつけるときの背景に表示されます。写真・スクリーンショット・PDFを画像にしたものが使えます。自分たちで使う範囲に限り、公開しないでください。</small></p><div class="dgrid">` +
+  box.innerHTML = `<p><small>各候補の複線図（画像）を登録すると、利用者が印をつけるときの背景に表示されます。写真・スクリーンショット・PDFを画像にしたものが使えます。自分たちで使う範囲に限り、公開しないでください。</small></p><div class="dgrid">` +
     CANDIDATES.map((n) => `<div class="dcell" data-n="${n}"><b>No.${n}</b><div class="dthumb" id="dt${n}"><small>確認中…</small></div>
       <label class="btn">画像を選ぶ<input type="file" accept="image/*" hidden data-n="${n}"></label>
       <button type="button" class="btn danger" data-ddel="${n}" hidden id="dd${n}">削除</button></div>`).join("") + "</div>";
@@ -237,13 +237,13 @@ $("#v-diag").addEventListener("change", async (e) => {
     toast(`No.${n} を保存中…`);
     const image = await fileToDataURL(f);
     await setDoc(doc(db, "diagrams", "no" + n), { image, updatedAt: serverTimestamp() });
-    toast(`No.${n} の施工図を登録しました`);
+    toast(`No.${n} の複線図を登録しました`);
     renderDiag();
   } catch (er) { toast("登録に失敗しました: " + (er.code || er.message)); }
 });
 $("#v-diag").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-ddel]");
-  if (!b || !confirm(`No.${b.dataset.ddel} の施工図を削除しますか？`)) return;
+  if (!b || !confirm(`No.${b.dataset.ddel} の複線図を削除しますか？`)) return;
   try { await deleteDoc(doc(db, "diagrams", "no" + b.dataset.ddel)); renderDiag(); }
   catch (er) { toast("削除に失敗しました: " + (er.code || er.message)); }
 });

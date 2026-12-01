@@ -234,7 +234,7 @@ function openEntry(id) {
       b.classList.toggle("on", (b.dataset.v === "yes" && st.hasDefect === true) || (b.dataset.v === "no" && st.hasDefect === false));
     });
     sheet.querySelector("#defbox").hidden = st.hasDefect !== true;
-    sheet.querySelector('[data-act="mark"]').textContent = st.hasMark ? "✎ 印を見る・編集する" : "✎ 施工図・写真に印をつける";
+    sheet.querySelector('[data-act="mark"]').textContent = st.hasMark ? "✎ 印を見る・編集する" : "✎ 複線図・写真に印をつける";
   };
   sync();
 

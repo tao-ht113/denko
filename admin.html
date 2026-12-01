@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1e3a5f">
+  <meta name="robots" content="noindex">
+  <title>管理者 | 実技練習ノート</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>.top { background: #1e3a5f; } .tabs button.on { background: #1e3a5f; border-color: #1e3a5f; } .btn.primary { background: #1e3a5f; border-color: #1e3a5f; }</style>
+</head>
+<body>
+  <div id="setup" class="notice" hidden>
+    <strong>初期設定が必要です</strong>
+    <p id="setupMsg">js/firebase-config.js にFirebaseの設定値を入力してください（README参照）。</p>
+  </div>
+
+  <main id="login" class="center" hidden>
+    <form class="panel" id="loginForm">
+      <h1>管理者ログイン</h1>
+      <label>ID<input id="idInput" type="text" required autocomplete="username" autocapitalize="off"></label>
+      <label>パスワード<input id="pwInput" type="password" required autocomplete="current-password"></label>
+      <button class="btn primary" type="submit">ログイン</button>
+      <div class="err" id="loginErr"></div>
+      <a class="link" href="index.html">利用者の方はこちら</a>
+    </form>
+  </main>
+
+  <div id="dash" hidden>
+    <header class="top">
+      <div><strong>管理者画面</strong><span id="who"></span></div>
+      <button id="logout" class="btn ghost" type="button">ログアウト</button>
+    </header>
+    <div class="wrap">
+      <div class="tabs" id="tabs">
+        <button type="button" data-tab="users" class="on">利用者</button>
+        <button type="button" data-tab="cands">候補別集計</button>
+        <button type="button" data-tab="all">全データ</button>
+      </div>
+
+      <section id="v-users"></section>
+      <section id="v-detail" hidden></section>
+      <section id="v-cands" hidden></section>
+      <section id="v-all" hidden>
+        <div class="filters">
+          <select id="fUser"><option value="">全利用者</option></select>
+          <select id="fCand"><option value="">全候補</option></select>
+          <select id="fRound"><option value="">全周回</option><option value="1">1周目</option><option value="2">2周目</option></select>
+          <select id="fStatus"><option value="">予定+実績</option><option value="plan">予定のみ</option><option value="done">実績のみ</option><option value="defect">欠陥ありのみ</option></select>
+        </div>
+        <div class="toolbar"><small id="allCount"></small><button type="button" class="btn" id="csv">CSVダウンロード</button></div>
+        <div id="allTable"></div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

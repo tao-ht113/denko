@@ -3,14 +3,14 @@ import {
   collection, doc, getDoc, setDoc, deleteDoc, onSnapshot, serverTimestamp,
 } from "./firebase.js";
 import {
-  CANDIDATES, esc, fmtDate, isDone, defectText, summarize, renderMatrix, toast,
+  CANDIDATES, todayStr, esc, fmtDate, isDone, defectText, summarize, renderMatrix, toast,
 } from "./common.js";
 import { openMarkup, fileToDataURL } from "./markup.js";
 
 const $ = (s) => document.querySelector(s);
 const ADMIN_DOMAIN = "@admin.local"; // IDだけ入力された場合に付け足すドメイン
 
-let users = [], entries = [], unsubs = [], tab = "users", selUser = null;
+let users = [], entries = [], unsubs = [], tab = "sched", selUser = null, schedView = "cal", schedFrom = null, schedUser = "", schedAll = false;
 
 function fatal(msg) {
   $("#setup").hidden = false;
@@ -81,10 +81,11 @@ function userMap() {
 
 function renderAll() {
   if (!$("#dash") || $("#dash").hidden) return;
-  renderUsers(); renderDetail(); renderCands(); renderAll_(); fillUserSelect();
+  renderSched(); renderUsers(); renderDetail(); renderCands(); renderAll_(); fillUserSelect();
 }
 
 function show() {
+  $("#v-sched").hidden = tab !== "sched";
   $("#v-users").hidden = tab !== "users" || !!selUser;
   $("#v-detail").hidden = tab !== "users" || !selUser;
   $("#v-cands").hidden = tab !== "cands";
@@ -101,17 +102,77 @@ $("#tabs").addEventListener("click", (e) => {
   show(); renderAll();
 });
 
+// ---- 予定表（だれが・いつ・どれをやるか） ----
+const addDays = (str, n) => {
+  const d = new Date(str + "T00:00:00");
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const wd = (str) => new Date(str + "T00:00:00").getDay();
+const byDate = (a, b) => (a.plannedDate || "").localeCompare(b.plannedDate || "") || a.candidate - b.candidate || a.round - b.round;
+const chip = (e, today) => {
+  const cls = isDone(e) ? (e.hasDefect ? "bad" : "ok") : (e.plannedDate < today ? "late" : "plan");
+  const st = isDone(e) ? (e.minutes != null ? e.minutes + "分" : "済") : e.plannedDate < today ? "未実施" : "予定";
+  return `<span class="pchip ${cls}" title="${st}">No.${e.candidate}<small>${e.round}周${isDone(e) ? "・" + st : e.plannedDate < today ? "・遅れ" : ""}</small></span>`;
+};
+function renderSched() {
+  const box = $("#v-sched");
+  if (!box) return;
+  const today = todayStr();
+  if (!schedFrom) schedFrom = today;
+  const names = userMap();
+  const ctl = `<div class="toolbar">
+      <div class="seg" id="sView"><button type="button" data-v="cal" class="${schedView === "cal" ? "on" : ""}">カレンダー</button><button type="button" data-v="list" class="${schedView === "list" ? "on" : ""}">日付順リスト</button></div>
+      <select id="sUser" style="width:auto;min-width:9rem"><option value="">全員</option>${[...names.entries()].sort((a, b) => a[1].localeCompare(b[1], "ja")).map(([id, n]) => `<option value="${esc(id)}" ${id === schedUser ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
+    </div>`;
+  const pool = entries.filter((e) => e.plannedDate && (!schedUser || e.userId === schedUser));
+  let body = "";
+  if (schedView === "cal") {
+    const days = Array.from({ length: 14 }, (_, i) => addDays(schedFrom, i));
+    const inRange = pool.filter((e) => e.plannedDate >= days[0] && e.plannedDate <= days[13]);
+    const ids = [...new Set(inRange.map((e) => e.userId))].sort((a, b) => (names.get(a) || "").localeCompare(names.get(b) || "", "ja"));
+    const lateN = pool.filter((e) => !isDone(e) && e.plannedDate < today);
+    const lateBar = lateN.length ? `<div class="mk-note" style="margin:.4rem 0">⚠ 予定日を過ぎて未実施が${lateN.length}件あります（${[...new Set(lateN.map((e) => names.get(e.userId) || e.userName))].map(esc).join("、")}）。「日付順リスト」で確認できます。</div>` : "";
+    body = lateBar + `<div class="toolbar"><div><button type="button" class="btn" data-sn="-14">◀ 前の2週間</button> <button type="button" class="btn" data-sn="0">今日</button> <button type="button" class="btn" data-sn="14">次の2週間 ▶</button></div><small>${fmtDate(days[0])} 〜 ${fmtDate(days[13])}</small></div>
+    <div class="tablewrap calwrap"><table class="tbl cal"><thead><tr><th class="sticky">名前</th>${days.map((d) => `<th class="${d === today ? "today" : wd(d) === 0 ? "sun" : wd(d) === 6 ? "sat" : ""}">${fmtDate(d)}</th>`).join("")}</tr></thead><tbody>
+    ${ids.map((id) => `<tr><th class="sticky"><a href="#" data-u="${esc(id)}">${esc(names.get(id) || "")}</a></th>${days.map((d) => `<td class="${d === today ? "today" : ""}">${inRange.filter((e) => e.userId === id && e.plannedDate === d).sort(byDate).map((e) => chip(e, today)).join("")}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="15">この期間の予定・実績はありません</td></tr>`}
+    </tbody></table></div>
+    <p class="legend"><span class="pchip plan">予定</span><span class="pchip late">遅れ（予定日を過ぎて未実施）</span><span class="pchip ok">実施済・欠陥なし</span><span class="pchip bad">実施済・欠陥あり</span></p>`;
+  } else {
+    const late = pool.filter((e) => !isDone(e) && e.plannedDate < today).sort(byDate);
+    const fut = pool.filter((e) => e.plannedDate >= today).sort(byDate);
+    const row = (e) => `<tr><td><a href="#" data-u="${esc(e.userId)}"><b>${esc(names.get(e.userId) || e.userName)}</b></a></td><td>No.${e.candidate}</td><td>${e.round}周目</td><td>${chip(e, today)}</td></tr>`;
+    const groups = [...new Set(fut.map((e) => e.plannedDate))].map((d) => `<h2>${fmtDate(d)}${d === today ? ' <span class="badge ok">今日</span>' : d === addDays(today, 1) ? ' <span class="badge plan">明日</span>' : ""}<small> ${fut.filter((e) => e.plannedDate === d).length}件</small></h2>
+      <div class="tablewrap"><table class="tbl"><tbody>${fut.filter((e) => e.plannedDate === d).map(row).join("")}</tbody></table></div>`).join("");
+    body = (late.length ? `<h2 style="color:var(--bad)">⚠ 遅れ（予定日を過ぎて未実施） ${late.length}件</h2><div class="tablewrap"><table class="tbl"><tbody>${late.map((e) => `<tr><td><a href="#" data-u="${esc(e.userId)}"><b>${esc(names.get(e.userId) || e.userName)}</b></a></td><td>${fmtDate(e.plannedDate)}</td><td>No.${e.candidate}</td><td>${e.round}周目</td></tr>`).join("")}</tbody></table></div>` : "")
+      + (groups || '<p class="empty">今日以降の予定はありません。</p>');
+  }
+  box.innerHTML = ctl + body;
+}
+$("#v-sched").addEventListener("click", (e) => {
+  const v = e.target.closest("#sView button");
+  if (v) { schedView = v.dataset.v; return renderSched(); }
+  const n = e.target.closest("[data-sn]");
+  if (n) { const k = +n.dataset.sn; schedFrom = k === 0 ? todayStr() : addDays(schedFrom, k); return renderSched(); }
+  const u = e.target.closest("a[data-u]");
+  if (u) { e.preventDefault(); tab = "users"; selUser = u.dataset.u; show(); renderAll(); }
+});
+$("#v-sched").addEventListener("change", (e) => {
+  if (e.target.id === "sUser") { schedUser = e.target.value; renderSched(); }
+});
+
 // ---- 利用者一覧 ----
 function renderUsers() {
   const rows = [...userMap().entries()].map(([id, name]) => {
     const list = entries.filter((e) => e.userId === id);
     const last = list.map((e) => e.doneDate || e.plannedDate || "").sort().pop();
-    return { id, name, s: summarize(list), last };
+    const nx = list.filter((e) => !isDone(e) && (e.plannedDate || "") >= todayStr()).sort((a, b) => (a.plannedDate || "").localeCompare(b.plannedDate || "") || a.candidate - b.candidate)[0];
+    return { id, name, s: summarize(list), last, nx };
   }).sort((a, b) => a.name.localeCompare(b.name, "ja"));
   $("#v-users").innerHTML = `
     <div class="toolbar"><small>利用者 ${rows.length}名（タップで詳細）</small></div>
-    <div class="tablewrap"><table class="tbl"><thead><tr><th>名前</th><th>予定</th><th>実績</th><th>平均(分)</th><th>欠陥あり</th><th>最終</th></tr></thead><tbody>
-    ${rows.map((r) => `<tr class="click" data-u="${esc(r.id)}"><td><b>${esc(r.name)}</b></td><td>${r.s.planned}</td><td>${r.s.done}</td><td>${r.s.avg ?? "-"}</td><td>${r.s.defect}</td><td>${fmtDate(r.last)}</td></tr>`).join("") || '<tr><td colspan="6">まだ利用者がいません</td></tr>'}
+    <div class="tablewrap"><table class="tbl"><thead><tr><th>名前</th><th>予定</th><th>実績</th><th>平均(分)</th><th>欠陥あり</th><th>最終</th><th>次の予定</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr class="click" data-u="${esc(r.id)}"><td><b>${esc(r.name)}</b></td><td>${r.s.planned}</td><td>${r.s.done}</td><td>${r.s.avg ?? "-"}</td><td>${r.s.defect}</td><td>${fmtDate(r.last)}</td><td>${r.nx ? `${fmtDate(r.nx.plannedDate)} No.${r.nx.candidate}` : "-"}</td></tr>`).join("") || '<tr><td colspan="7">まだ利用者がいません</td></tr>'}
     </tbody></table></div>`;
 }
 $("#v-users").addEventListener("click", (e) => {

@@ -165,3 +165,18 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .mk-dlg { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 1rem; }
 .mk-dlg .box { background: #fff; border-radius: 14px; padding: 1rem; width: 100%; max-width: 420px; }
 .zoomseg button { min-width: 52px; }
+
+/* 予定表 */
+.pchip { display: inline-block; margin: 2px; padding: 2px 8px; border-radius: 8px; font-weight: 700; font-size: .82rem; line-height: 1.3; border: 1px solid transparent; white-space: nowrap; }
+.pchip small { display: block; font-weight: 500; font-size: .68rem; color: inherit; opacity: .85; }
+.pchip.plan { background: var(--planbg); color: var(--plan); border-color: #f0d49a; }
+.pchip.late { background: #fff; color: var(--bad); border: 2px solid var(--bad); }
+.pchip.ok { background: var(--okbg); color: var(--ok); border-color: #b7dfc2; }
+.pchip.bad { background: var(--badbg); color: var(--bad); border-color: #f1b9bf; }
+.cal th, .cal td { text-align: center; vertical-align: top; min-width: 86px; }
+.cal th.sticky { position: sticky; left: 0; z-index: 2; text-align: left; min-width: 96px; background: #eef2f0; }
+.cal td { white-space: normal; }
+.cal .today { background: #e3f4f1; }
+.cal th.sun { color: var(--bad); } .cal th.sat { color: #1d4ed8; }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; font-size: .8rem; margin: .5rem 0; }
+.calwrap { max-height: 70vh; }

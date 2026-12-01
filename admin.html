@@ -38,14 +38,16 @@
     </header>
     <div class="wrap">
       <div class="tabs" id="tabs">
-        <button type="button" data-tab="users" class="on">利用者</button>
+        <button type="button" data-tab="sched" class="on">予定表</button>
+        <button type="button" data-tab="users">利用者</button>
         <button type="button" data-tab="cands">候補別集計</button>
         <button type="button" data-tab="all">全データ</button>
         <button type="button" data-tab="diag">複線図</button>
       </div>
       <section id="v-diag" hidden></section>
 
-      <section id="v-users"></section>
+      <section id="v-sched"></section>
+      <section id="v-users" hidden></section>
       <section id="v-detail" hidden></section>
       <section id="v-cands" hidden></section>
       <section id="v-all" hidden>

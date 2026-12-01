@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>苫小牧の魅力</title>
+  <link rel="stylesheet" href="CSS/style.css">
+  <link rel="stylesheet" href="CSS/festival.css">
+  <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css" integrity="sha384-AYmEC3Yw5cVb3ZcuHtOA93w35dYTsvhLPVnYs9eStHfGJvOvKxVfELGroGkvsg+p" crossorigin="anonymous">
+</head>
+
+<div id="search-results" style="margin-left: 90px;"></div>
+
+<div class="search-box" style="margin-left: 90px;">
+    <input type="text" id="search-input" placeholder="キーワードを入力...">
+    <button onclick="searchSite()">
+        <i class="fas fa-search"></i>
+    </button>
+</div>
+
+<body>
+  <input type="checkbox" id="check">
+  <label for="check">
+    <i class="fas fa-bars" id="btn"></i>
+    <i class="fas fa-times" id="cancel"></i>
+  </label>
+  <div class="sidebar">
+    <header>苫小牧の魅力</header>
+    <ul>
+      <li>
+        <a href="index.html"><i class="fa fa-home"></i>ホーム</a>
+      </li>
+      <li>
+        <a href="gourmet.html"><i class="fa fa-coffee"></i>グルメ</a>
+      </li>
+      <li>
+        <a href="festival.html"><i class="fa fa-info-circle"></i>イベント</a>
+      </li>
+      <li>
+        <a href="link.html"><i class="fa fa-external-link"></i>関連リンク</a>
+      </li>
+      <li>
+        <a href="form.html"><i class="fa fa-question"></i>ご質問</a>
+      </li>
+      <li>
+        <a href="inquiry.html"><i class="fa fa-address-card"></i>お問い合わせ</a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="container">
+    <div class="item01">
+
+         <article>
+            <h2>TOMAKOMAI　MIRAIFEST</h2>
+            <div class="article_container">
+                 <p>
+                    <a href="https://miraifest-tomakomai.jp/" target="_blank">TOMAKOMAI　MIRAIFEST</a>
+                 </p>
+            </div>
+         </article>
+
+         <article>
+            <h2>苫小牧港まつり</h2>
+            <div class="article_container">
+                 <img src="jpg/苫小牧港まつり.jpg">
+                 <p>
+                    <a href="https://www.city.tomakomai.hokkaido.jp/kankojoho/event/minatomatsuri/" target="_blank">苫小牧港まつり</a>
+                 </p>
+            </div>
+         </article>
+
+         <article>
+            <h2>樽前山神社祭り</h2>
+            <div class="article_container">
+                 <img src="jpg/苫小牧神社祭り.jpg">
+                 <p>
+                    <a href="https://www.tarumaesanjinja.net/" target="_blank">樽前山神社</a>
+                 </p>
+            </div>
+         </article>
+
+    </div>
+    
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
